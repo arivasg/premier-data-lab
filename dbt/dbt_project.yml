@@ -1,0 +1,23 @@
+name: 'premier_data_lab'
+version: '1.0.0'
+config-version: 2
+
+profile: 'premier_data_lab'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  premier_data_lab:
+    silver:
+      +materialized: view
+    gold:
+      +materialized: table
