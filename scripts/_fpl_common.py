@@ -13,6 +13,7 @@ SCHEMA = "bronze"
 FPL_BASE_URL = "https://fantasy.premierleague.com/api"
 USER_AGENT = "premier-data-lab/0.1 (personal project)"
 DEFAULT_BATCH_SIZE = 500
+MAX_BATCH_CHARS = 700_000  # stay safely under Databricks' 1,048,576-char param limit
 
 
 def fetch(path: str) -> dict | list:
@@ -48,22 +49,43 @@ def payload_and_hash(record: dict) -> tuple[str, str]:
     return payload, hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
+def _row_param_chars(row: tuple) -> int:
+    return sum(len(str(v)) for v in row if v is not None)
+
+
 def insert_batches(
     cur,
     table: str,
     rows: list[tuple],
     batch_size: int = DEFAULT_BATCH_SIZE,
+    max_batch_chars: int = MAX_BATCH_CHARS,
 ) -> None:
     if not rows:
         return
     width = len(rows[0])
     placeholder = "(" + ", ".join(["?"] * width) + ")"
     total = len(rows)
-    for i in range(0, total, batch_size):
-        batch = rows[i : i + batch_size]
+    done = 0
+    batch: list[tuple] = []
+    batch_chars = 0
+
+    def flush() -> None:
+        nonlocal done, batch, batch_chars
         cur.execute(
             f"INSERT INTO {table} VALUES " + ", ".join([placeholder] * len(batch)),
             [v for row in batch for v in row],
         )
-        done = min(i + len(batch), total)
+        done += len(batch)
         print(f"  {table}: {done}/{total} rows inserted")
+        batch = []
+        batch_chars = 0
+
+    for row in rows:
+        row_chars = _row_param_chars(row)
+        if batch and (len(batch) >= batch_size or batch_chars + row_chars > max_batch_chars):
+            flush()
+        batch.append(row)
+        batch_chars += row_chars
+
+    if batch:
+        flush()
