@@ -1,2 +1,51 @@
 # premier-data-lab
-Weekly Premier League data lab tracking Latino and Spanish-speaking players—built with Databricks and dbt to power dashboards, player comparisons, and podcast storylines.
+
+Weekly Premier League data lab tracking Latino and Spanish-speaking players — built with Databricks and dbt to power dashboards, player comparisons, and podcast storylines.
+
+## Architecture
+
+| Layer | Schema | Tooling | Purpose |
+| --- | --- | --- | --- |
+| **Bronze** | `workspace.bronze` | Python (`scripts/`) | Append-only raw API snapshots (metadata + keys + untouched JSON `payload`) |
+| **Silver** | `workspace.silver` | dbt (`views`) | Deduplicated, typed football entities; fantasy-only fields dropped |
+| **Gold** | `workspace.gold` | dbt (`tables`) | Analytics-ready marts for dashboards and weekly storylines |
+
+### Design principles
+- **Football-first:** The Fantasy Premier League (FPL) API is used as a free, reliable source of match/player stats, not as the domain model. Silver strips fantasy-only fields (prices, ownership, transfers) and keeps football metrics.
+- **Hybrid raw Bronze:** Each Bronze row stores typed metadata (`season`, `ingested_at`, `source_name`, `payload_hash`), stable entity keys, and the untouched JSON record in `payload`. This protects ingestion from between-season API schema drift while keeping dbt joins and deduplication simple.
+- **Append-only snapshots:** Re-running an ingestion script appends a new snapshot with a new `ingested_at` timestamp; Silver selects the latest snapshot per grain.
+
+## Local setup
+
+Requires **Python 3.12+** and a Databricks workspace with a SQL Warehouse.
+
+```powershell
+# 1. Create and activate a virtual environment
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# 2. Install pinned dependencies
+pip install -r requirements.txt
+```
+
+### Credentials
+- **dbt:** Configure `~/.dbt/profiles.yml` with profile `premier_data_lab` (never committed). Verify with:
+  ```powershell
+  dbt debug --project-dir dbt
+  ```
+- **Ingestion scripts:** Set the environment variables listed in [`.env.example`](.env.example) in your shell session (never commit real tokens):
+  ```powershell
+  $env:DATABRICKS_HOST = "<workspace-hostname-without-https>"
+  $env:DATABRICKS_HTTP_PATH = "/sql/1.0/warehouses/<warehouse-id>"
+  $env:DATABRICKS_TOKEN = "<personal-access-token>"
+  ```
+
+## Running ingestion
+
+```powershell
+# Inspect raw FPL API payload shapes locally (writes to gitignored data/raw/)
+.\.venv\Scripts\python.exe scripts\inspect_fpl.py
+
+# Land a snapshot of FPL players into workspace.bronze.fpl_players
+.\.venv\Scripts\python.exe scripts\ingest_fpl_players.py
+```

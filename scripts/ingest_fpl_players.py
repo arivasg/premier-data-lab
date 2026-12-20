@@ -30,12 +30,13 @@ def fetch_players() -> list[dict]:
         bootstrap = json.loads(resp.read().decode("utf-8"))
 
     players = bootstrap["elements"]
-    assert len(players) > 500, f"suspicious player count: {len(players)}"
-    assert all(
-        "code" in p and "id" in p and "web_name" in p for p in players
-    ), "missing required keys in player records"
+    if len(players) <= 500:
+        raise ValueError(f"suspicious player count: {len(players)}")
+    if not all("code" in p and "id" in p and "web_name" in p for p in players):
+        raise ValueError("missing required keys in player records")
     codes = [p["code"] for p in players]
-    assert len(codes) == len(set(codes)), "player codes not unique"
+    if len(codes) != len(set(codes)):
+        raise ValueError("player codes not unique")
     return players
 
 
