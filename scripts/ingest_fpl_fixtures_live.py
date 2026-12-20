@@ -6,55 +6,21 @@ bootstrap events; backfill and weekly runs share this path.
 Append-only hybrid-raw rows, same pattern as ingest_fpl_players.
 """
 
-import hashlib
-import json
-import os
-import urllib.request
 from datetime import datetime, timezone
 
-from databricks import sql
+from _fpl_common import (
+    CATALOG,
+    SCHEMA,
+    SEASON,
+    connect_databricks,
+    fetch,
+    get_databricks_config,
+    insert_batches,
+    payload_and_hash,
+)
 
-SEASON = os.environ.get("FPL_SEASON", "2026-27")
-CATALOG = os.environ.get("DATABRICKS_CATALOG", "workspace")
-SCHEMA = "bronze"
 FIXTURES_TABLE = f"{CATALOG}.{SCHEMA}.fpl_fixtures"
 LIVE_TABLE = f"{CATALOG}.{SCHEMA}.fpl_player_gameweek"
-BASE = "https://fantasy.premierleague.com/api"
-BATCH_SIZE = 500
-
-
-def fetch(path: str) -> dict | list:
-    req = urllib.request.Request(
-        f"{BASE}/{path}",
-        headers={"User-Agent": "premier-data-lab/0.1 (personal project)"},
-    )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode("utf-8"))
-
-
-def require_env(name: str) -> str:
-    value = os.environ.get(name)
-    if not value:
-        raise RuntimeError(f"Missing required environment variable: {name}")
-    return value
-
-
-def payload_and_hash(record: dict) -> tuple[str, str]:
-    payload = json.dumps(record, sort_keys=True, ensure_ascii=False)
-    return payload, hashlib.sha256(payload.encode("utf-8")).hexdigest()
-
-
-def insert_batches(cur, table: str, rows: list[tuple], width: int) -> None:
-    placeholder = "(" + ", ".join(["?"] * width) + ")"
-    total = len(rows)
-    for i in range(0, total, BATCH_SIZE):
-        batch = rows[i : i + BATCH_SIZE]
-        cur.execute(
-            f"INSERT INTO {table} VALUES " + ", ".join([placeholder] * len(batch)),
-            [v for row in batch for v in row],
-        )
-        done = min(i + len(batch), total)
-        print(f"  {table}: {done}/{total} rows inserted")
 
 
 def fixture_rows(fixtures: list[dict], ingested_at: datetime) -> list[tuple]:
@@ -108,9 +74,7 @@ def live_rows(checked_gws: list[int], ingested_at: datetime) -> list[tuple]:
 
 
 def main() -> None:
-    host = require_env("DATABRICKS_HOST")
-    http_path = require_env("DATABRICKS_HTTP_PATH")
-    token = require_env("DATABRICKS_TOKEN")
+    db_config = get_databricks_config()
 
     bootstrap = fetch("bootstrap-static/")
     checked = sorted(
@@ -118,17 +82,13 @@ def main() -> None:
     )
     if not checked:
         raise ValueError("no finished + data_checked gameweeks")
-    print(f"checked gameweeks: GW{min(checked)}-GW{max(checked)} ({len(checked)} total)")
+    print(f"checked gameweeks ({len(checked)}): {checked}")
 
     ingested_at = datetime.now(timezone.utc)
     fixtures = fixture_rows(fetch("fixtures/"), ingested_at)
     live = live_rows(checked, ingested_at)
 
-    with sql.connect(
-        server_hostname=host,
-        http_path=http_path,
-        access_token=token,
-    ) as conn:
+    with connect_databricks(db_config) as conn:
         with conn.cursor() as cur:
             cur.execute(f"CREATE SCHEMA IF NOT EXISTS {CATALOG}.{SCHEMA}")
             cur.execute(f"""
@@ -154,8 +114,8 @@ def main() -> None:
                     payload STRING
                 ) USING DELTA
             """)
-            insert_batches(cur, FIXTURES_TABLE, fixtures, 8)
-            insert_batches(cur, LIVE_TABLE, live, 7)
+            insert_batches(cur, FIXTURES_TABLE, fixtures)
+            insert_batches(cur, LIVE_TABLE, live)
 
     print(
         f"inserted {len(fixtures)} rows into {FIXTURES_TABLE} "
