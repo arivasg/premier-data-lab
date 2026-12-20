@@ -18,6 +18,12 @@ clean-targets:
 models:
   premier_data_lab:
     silver:
+      +schema: silver
       +materialized: view
     gold:
+      +schema: gold
       +materialized: table
+
+seeds:
+  premier_data_lab:
+    +schema: bronze
