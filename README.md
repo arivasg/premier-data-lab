@@ -2,7 +2,7 @@
 
 Weekly Premier League data lab tracking Latino and Spanish-speaking players — built with Databricks and dbt to power dashboards, player comparisons, and podcast storylines.
 
-**Status:** Bronze `fpl_players` landed and verified; remaining Bronze tables (`fpl_teams`, `fpl_gameweeks`, `fpl_fixtures`, `fpl_player_gameweek`) and Silver dbt models next.
+**Status:** Bronze `fpl_players`, `fpl_fixtures`, and `fpl_player_gameweek` landed and verified; remaining Bronze tables (`fpl_teams`, `fpl_gameweeks`) and Silver dbt models next.
 
 ## Architecture
 
@@ -39,7 +39,7 @@ pip install -r requirements.txt
       dev:
         type: databricks
         catalog: workspace
-        schema: default
+        schema: silver
         host: <workspace-hostname-without-https>
         http_path: /sql/1.0/warehouses/<warehouse-id>
         token: <personal-access-token>
@@ -64,4 +64,7 @@ pip install -r requirements.txt
 
 # Land a snapshot of FPL players into workspace.bronze.fpl_players
 .\.venv\Scripts\python.exe scripts\ingest_fpl_players.py
+
+# Land a snapshot of FPL fixtures and all finished + data_checked gameweeks
+.\.venv\Scripts\python.exe scripts\ingest_fpl_fixtures_live.py
 ```
