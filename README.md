@@ -2,6 +2,8 @@
 
 Weekly Premier League data lab tracking Latino and Spanish-speaking players — built with Databricks and dbt to power dashboards, player comparisons, and podcast storylines.
 
+**Status:** Bronze `fpl_players` landed and verified; remaining Bronze tables (`fpl_teams`, `fpl_gameweeks`, `fpl_fixtures`, `fpl_player_gameweek`) and Silver dbt models next.
+
 ## Architecture
 
 | Layer | Schema | Tooling | Purpose |
@@ -29,7 +31,21 @@ pip install -r requirements.txt
 ```
 
 ### Credentials
-- **dbt:** Configure `~/.dbt/profiles.yml` with profile `premier_data_lab` (never committed). Verify with:
+- **dbt:** Configure `~/.dbt/profiles.yml` with profile `premier_data_lab` (never committed):
+  ```yaml
+  premier_data_lab:
+    target: dev
+    outputs:
+      dev:
+        type: databricks
+        catalog: workspace
+        schema: default
+        host: <workspace-hostname-without-https>
+        http_path: /sql/1.0/warehouses/<warehouse-id>
+        token: <personal-access-token>
+        threads: 4
+  ```
+  Verify with:
   ```powershell
   dbt debug --project-dir dbt
   ```
