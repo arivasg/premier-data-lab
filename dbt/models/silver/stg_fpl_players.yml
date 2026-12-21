@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: stg_fpl_players
+    description: >
+      Latest FPL bootstrap player snapshot per season, with football fields
+      typed and fantasy-only fields dropped.
+    columns:
+      - name: player_season_key
+        data_tests:
+          - unique
+          - not_null
+      - name: player_code
+        data_tests:
+          - not_null
+      - name: season
+        data_tests:
+          - not_null
+      - name: web_name
+        data_tests:
+          - not_null
+      - name: position_id
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+                quote: false
