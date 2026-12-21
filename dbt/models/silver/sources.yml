@@ -4,6 +4,10 @@ sources:
   - name: bronze
     catalog: workspace
     schema: bronze
+    config:
+      loaded_at_field: ingested_at
+      freshness:
+        warn_after: {count: 14, period: day}
     tables:
       - name: fpl_players
       - name: fpl_fixtures

@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: stg_fpl_gameweeks
+    description: >
+      Latest FPL bootstrap gameweek snapshot per season (38 gameweeks), with
+      schedule deadlines and completion flags typed and fantasy metrics dropped.
+    columns:
+      - name: gameweek_season_key
+        data_tests:
+          - unique
+          - not_null
+      - name: gameweek_id
+        data_tests:
+          - not_null
+      - name: season
+        data_tests:
+          - not_null
+      - name: gameweek_name
+        data_tests:
+          - not_null
+      - name: deadline_at
+        data_tests:
+          - not_null
+      - name: is_finished
+        data_tests:
+          - not_null
+      - name: is_data_checked
+        data_tests:
+          - not_null
