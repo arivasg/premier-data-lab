@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: stg_fpl_teams
+    description: >
+      Latest FPL bootstrap team snapshot per season (20 clubs), with populated
+      club metadata and strength ratings typed.
+    columns:
+      - name: team_season_key
+        data_tests:
+          - unique
+          - not_null
+      - name: team_code
+        data_tests:
+          - not_null
+      - name: team_id
+        data_tests:
+          - not_null
+      - name: season
+        data_tests:
+          - not_null
+      - name: team_name
+        data_tests:
+          - not_null
+      - name: team_short_name
+        data_tests:
+          - not_null
