@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: bronze
+    catalog: workspace
+    schema: bronze
+    tables:
+      - name: fpl_players
+      - name: fpl_fixtures
+      - name: fpl_player_gameweek
+      - name: fpl_teams
+      - name: fpl_gameweeks
