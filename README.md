@@ -71,3 +71,13 @@ pip install -r requirements.txt
 # Land a snapshot of FPL teams and gameweeks into workspace.bronze.fpl_teams and fpl_gameweeks
 .\.venv\Scripts\python.exe scripts\ingest_fpl_teams_gameweeks.py
 ```
+
+## Running tests
+
+```powershell
+# Install dev dependencies (pytest)
+pip install -r requirements-dev.txt
+
+# Run unit tests (no Databricks or network required)
+.\.venv\Scripts\python.exe -m pytest -q
+```
