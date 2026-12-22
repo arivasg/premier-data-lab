@@ -2,7 +2,7 @@
 
 Weekly Premier League data lab tracking Latino and Spanish-speaking players — built with Databricks and dbt to power dashboards, player comparisons, and podcast storylines.
 
-**Status:** Bronze complete (`fpl_players`, `fpl_fixtures`, `fpl_player_gameweek`, `fpl_teams`, `fpl_gameweeks` landed and verified); Silver staging underway (`stg_fpl_players`, `stg_fpl_teams`, and `stg_fpl_gameweeks` built and tested; `fixtures` and `player_gameweek` next).
+**Status:** Bronze complete (`fpl_players`, `fpl_fixtures`, `fpl_player_gameweek`, `fpl_teams`, `fpl_gameweeks` landed and verified); Silver staging complete (`stg_fpl_players`, `stg_fpl_teams`, `stg_fpl_gameweeks`, `stg_fpl_fixtures`, and `stg_fpl_player_gameweek` built and tested); Gold dimensional core next.
 
 ## Architecture
 
