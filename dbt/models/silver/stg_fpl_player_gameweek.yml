@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_fpl_player_gameweek
+    description: >
+      Latest FPL per-gameweek player stats snapshot per season and gameweek,
+      mapped to stable player_code with football metrics typed and fantasy
+      fields dropped.
+    columns:
+      - name: player_gameweek_key
+        data_tests:
+          - unique
+          - not_null
+      - name: season
+        data_tests:
+          - not_null
+      - name: gameweek_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_fpl_gameweeks')
+                field: gameweek_id
+      - name: player_code
+        data_tests:
+          - not_null

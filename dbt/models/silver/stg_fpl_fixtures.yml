@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: stg_fpl_fixtures
+    description: >
+      Latest FPL fixture snapshot per season (380 fixtures), with schedule,
+      teams, scores, status flags, and FPL difficulty ratings typed.
+    columns:
+      - name: fixture_season_key
+        data_tests:
+          - unique
+          - not_null
+      - name: fixture_code
+        data_tests:
+          - not_null
+      - name: season
+        data_tests:
+          - not_null
+      - name: home_team_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_fpl_teams')
+                field: team_id
+      - name: away_team_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_fpl_teams')
+                field: team_id
+      - name: is_started
+        data_tests:
+          - not_null
+      - name: is_finished
+        data_tests:
+          - not_null
+      - name: is_finished_provisional
+        data_tests:
+          - not_null
