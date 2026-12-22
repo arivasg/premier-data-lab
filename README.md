@@ -81,3 +81,5 @@ pip install -r requirements-dev.txt
 # Run unit tests (no Databricks or network required)
 .\.venv\Scripts\python.exe -m pytest -q
 ```
+
+CI runs `pytest` and `dbt parse` on every push and pull request.
