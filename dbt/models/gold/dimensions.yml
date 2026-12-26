@@ -1,0 +1,91 @@
+version: 2
+
+models:
+  - name: dim_team
+    description: >
+      Premier League clubs per season (20 rows per season), with current
+      league standing and strength ratings.
+    columns:
+      - name: team_key
+        data_tests:
+          - unique
+          - not_null
+      - name: season
+        data_tests:
+          - not_null
+      - name: team_code
+        data_tests:
+          - not_null
+      - name: team_id
+        data_tests:
+          - not_null
+      - name: team_name
+        data_tests:
+          - not_null
+      - name: team_short_name
+        data_tests:
+          - not_null
+
+  - name: dim_gameweek
+    description: >
+      Premier League gameweeks per season (38 rows per season), with
+      schedule deadlines and completion flags.
+    columns:
+      - name: gameweek_key
+        data_tests:
+          - unique
+          - not_null
+      - name: season
+        data_tests:
+          - not_null
+      - name: gameweek_id
+        data_tests:
+          - not_null
+      - name: gameweek_name
+        data_tests:
+          - not_null
+      - name: deadline_at
+        data_tests:
+          - not_null
+
+  - name: dim_player
+    description: >
+      Current-state snapshot of Premier League players per season, with
+      identity, club, position, availability, and set-piece order attributes.
+      Cumulative season stats live in fact tables.
+    columns:
+      - name: player_key
+        data_tests:
+          - unique
+          - not_null
+      - name: season
+        data_tests:
+          - not_null
+      - name: player_code
+        data_tests:
+          - not_null
+      - name: player_id
+        data_tests:
+          - not_null
+      - name: web_name
+        data_tests:
+          - not_null
+      - name: team_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_team')
+                field: team_key
+      - name: team_code
+        data_tests:
+          - not_null
+      - name: position_id
+        data_tests:
+          - not_null
+      - name: position_name
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['GK', 'DEF', 'MID', 'FWD']
