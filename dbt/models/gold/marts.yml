@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: mart_latino_form
+    description: >
+      Weekly form and season context mart for active curated roster players
+      (one row per season and player). Combines a configurable rolling form
+      window (default: last 5 completed gameweeks), minutes-gated per-90 rates
+      (default: 180+ minutes in window), availability, next scheduled fixture,
+      and within-group Latino and Spanish rankings.
+    columns:
+      - name: player_key
+        description: Stable season-scoped player key (season-player_code).
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: player_key
+      - name: season
+        data_tests:
+          - not_null
+      - name: player_code
+        data_tests:
+          - not_null
+      - name: player_name
+        description: Disambiguated player display name from roster_players.
+        data_tests:
+          - not_null
+      - name: web_name
+        description: Raw FPL web_name from dim_player.
+        data_tests:
+          - not_null
+      - name: is_latino
+        data_tests:
+          - not_null
+      - name: is_spanish
+        data_tests:
+          - not_null
+      - name: form_through_gw
+        description: Latest completed gameweek included in the form window.
+        data_tests:
+          - not_null
+      - name: minutes_l5
+        data_tests:
+          - not_null
+      - name: defensive_actions_l5
+        description: >
+          Uniform football defensive actions in the form window:
+          clearances_blocks_interceptions + recoveries + tackles.
+        data_tests:
+          - not_null
+      - name: fpl_next_difficulty
+        description: >
+          FPL fixture difficulty rating (1-5) for the player's next scheduled
+          match; provided as schedule context only, not a ranking input.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
