@@ -3,8 +3,8 @@ version: 2
 seeds:
   - name: roster_players
     description: >
-      Curated roster of Latino and Spanish-speaking Premier League players
-      keyed by stable FPL player_code, with provenance metadata.
+      Curated roster of Latino and Spanish (birthplace or nationality) Premier
+      League players keyed by stable FPL player_code, with provenance metadata.
     columns:
       - name: player_code
         data_tests:
