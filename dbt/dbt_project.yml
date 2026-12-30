@@ -27,3 +27,14 @@ models:
 seeds:
   premier_data_lab:
     +schema: bronze
+    roster_players:
+      +column_types:
+        player_code: int
+        web_name: string
+        birth_country: string
+        is_latino: boolean
+        is_spanish: boolean
+        is_active: boolean
+        reviewed_at: date
+        basis: string
+        notes: string
