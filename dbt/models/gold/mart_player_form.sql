@@ -121,11 +121,11 @@ final as (
         p.season,
         p.player_key,
         p.player_code,
-        r.web_name as player_name,
+        coalesce(r.web_name, p.web_name) as player_name,
         p.web_name,
         r.birth_country,
-        r.is_latino,
-        r.is_spanish,
+        coalesce(r.is_latino, false) as is_latino,
+        coalesce(r.is_spanish, false) as is_spanish,
         p.position_name,
         t.team_name,
         t.team_short_name,
@@ -136,7 +136,7 @@ final as (
         p.news,
         p.chance_of_playing_next_round,
 
-        -- form window (coalesce for roster players with no facts yet)
+        -- form window (coalesce for players with no facts yet)
         coalesce(a.minutes_l5, 0) as minutes_l5,
         coalesce(a.starts_l5, 0) as starts_l5,
         coalesce(a.goals_l5, 0) as goals_l5,
@@ -173,9 +173,9 @@ final as (
         nf.next_is_home,
         nf.kickoff_at as next_kickoff_at,
         nf.fpl_next_difficulty
-    from roster r
-    join players p
-        on p.player_code = r.player_code
+    from players p
+    left join roster r
+        on r.player_code = p.player_code
     join teams t
         on t.team_key = p.team_key
     left join bounds b
@@ -190,6 +190,14 @@ final as (
 
 select
     *,
+    rank() over (
+        partition by season
+        order by involvements_l5 desc, xgi_l5 desc
+    ) as league_involvements_rank,
+    rank() over (
+        partition by season
+        order by xgi_l5 desc
+    ) as league_xgi_rank,
     case
         when is_latino
             then rank() over (

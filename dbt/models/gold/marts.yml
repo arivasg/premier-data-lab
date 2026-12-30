@@ -1,13 +1,14 @@
 version: 2
 
 models:
-  - name: mart_latino_form
+  - name: mart_player_form
     description: >
-      Weekly form and season context mart for active curated roster players
-      (one row per season and player). Combines a configurable rolling form
-      window (default: last 5 completed gameweeks), minutes-gated per-90 rates
-      (default: 180+ minutes in window), availability, next scheduled fixture,
-      and within-group Latino and Spanish rankings.
+      Weekly form and season context mart for all Premier League players
+      (one row per season and player), with is_latino and is_spanish roster
+      flags. Combines a configurable rolling form window (default: last 5
+      completed gameweeks), minutes-gated per-90 rates (default: 180+ minutes
+      in window), availability, next scheduled fixture, and league-wide plus
+      within-group Latino and Spanish rankings.
     columns:
       - name: player_key
         description: Stable season-scoped player key (season-player_code).
@@ -25,7 +26,9 @@ models:
         data_tests:
           - not_null
       - name: player_name
-        description: Disambiguated player display name from roster_players.
+        description: >
+          Disambiguated player display name from roster_players when on the
+          active roster, falling back to dim_player web_name otherwise.
         data_tests:
           - not_null
       - name: web_name
@@ -60,3 +63,15 @@ models:
               arguments:
                 values: [1, 2, 3, 4, 5]
                 quote: false
+      - name: league_involvements_rank
+        description: >
+          League-wide rank by involvements_l5 (tie-broken by xgi_l5) within
+          the season across all Premier League players.
+        data_tests:
+          - not_null
+      - name: league_xgi_rank
+        description: >
+          League-wide rank by xgi_l5 within the season across all Premier
+          League players.
+        data_tests:
+          - not_null
